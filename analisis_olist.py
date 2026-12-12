@@ -1,13 +1,9 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, sum as spark_sum
 print("INICIANDO ANALISIS DE VENTAS OLIST")
-# ETAPA 1. CREAR LA SESION DE SPARK
-spark = SparkSession.builder \
-.appName("Analisis_Ventas_Olist") \
-.master("local[*]") \
-.getOrCreate()
-spark.sparkContext.setLogLevel("ERROR")
-print("Sesion de Spark creada correctamente")
+# ETAPA 1. CREAR LA SESION DE SPARK 
+spark = SparkSession.builder.appName("Analisis_Ventas_Olist").master("local[*]").getOrCreate()
+spark.sparkContext.setLogLevel("ERROR")print("Sesion de Spark creada correctamente")
 # ETAPA 2. DEFINIR LA RUTA DE LOS DATOS
 ruta_datos = "file:///home/vboxuser/Tarea3_Ecommerce"
 print("Ruta de los datos:", ruta_datos)
@@ -37,22 +33,14 @@ print("\nREGISTROS DESPUES DE RELACIONAR LAS TABLAS:", ventas_productos.count())
 ventas_productos = ventas_productos.join(categorias, on="product_category_name", how="left")
 print("\nCATEGORIAS EN INGLES AGREGADAS CORRECTAMENTE")
 # ETAPA 9. LIMPIAR LOS REGISTROS SIN PRECIO O CATEGORIA
-ventas_limpias = ventas_productos.filter(
-col("price").isNotNull() &
-col("product_category_name_english").isNotNull() &
-(col("product_category_name_english") != "")
-)
+ventas_limpias = ventas_productos.filter(col("price").isNotNull() & col("product_category_name_english").isNotNull() & col("product_category_name_english") != ""))
 print("\nREGISTROS DESPUES DE LA LIMPIEZA:", ventas_limpias.count())
 # ETAPA 10. CALCULAR INGRESOS POR CATEGORIA
 print("\nINGRESOS TOTALES POR CATEGORIA")
-ingresos_categoria = ventas_limpias.groupBy("product_category_name_english") \
-.agg(spark_sum("price").alias("ingresos_totales")) \
-.orderBy(col("ingresos_totales").desc())
+ingresos_categoria = ventas_limpias.groupBy("product_category_name_english") .agg(spark_sum("price").alias("ingresos_totales")).orderBy(col("ingresos_totales").desc())
 ingresos_categoria.show(30, truncate=False)
 # ETAPA 11. GUARDAR LOS RESULTADOS Y FINALIZAR SPARK
-ingresos_categoria.write.mode("overwrite") \
-.option("header", "True") \
-.csv("file:///home/vboxuser/Tarea3_Ecommerce/resultados_olist.csv")
+ingresos_categoria.write.mode("overwrite") .option("header", "True").csv("file:///home/vboxuser/Tarea3_Ecommerce/resultados_olist.csv")
 print("\nRESULTADOS GUARDADOS CORRECTAMENTE")
 spark.stop()
 print("\nPROCESO FINALIZADO CORRECTAMENTE")
